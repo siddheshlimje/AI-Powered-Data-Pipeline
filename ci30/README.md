@@ -1,0 +1,8 @@
+# Exercise 30 | Publisher tests and continuous delivery
+Merge ci30 and .github into the project root alongside cloud28. Keep the original Exercise 28 files. Only these new paths are supplied. Back up existing files with the same names first.
+From the root run .\.venv28\Scripts\python.exe .\ci30\run.py --dashboard --package
+Use python ci30/run.py for synthetic tests only. Dependencies are pandas 2.2.3 and PyArrow 18 through 25. Exercise 28 also uses Boto3 for cloud uploads, which are never performed by the tests.
+The fixture has two orders, three items and R$21.01 sales. The tests deliberately introduce bad records and expect the publisher to reject them. The optional local check compares the dashboard snapshot byte for byte with the newest local S3-derived CSV and reconciles money and counts with its manifest. It does not contact S3 or inspect the PBIX.
+Packaging builds a local publisher source ZIP after the requested checks pass. It excludes datasets and credentials. It is not a full project backup or production deployment. Only use a package from a successful run.
+GitHub Actions starts after committing the workflow and required files to an Actions-enabled repository. This starter skips private repositories to avoid consuming private runner minutes. Keep the repository private if preferred and run locally. Never publish credentials, .env files, downloaded data, caches, or personal paths. Review all files before pushing.
+The workflow runs synthetic tests on main/master pushes, pull requests and manual triggers. A successful non-PR run uploads the publisher package as a short-lived GitHub Actions artifact. No AWS account is needed. Spark, Airflow, Kafka, ML and live PostgreSQL are outside this suite.

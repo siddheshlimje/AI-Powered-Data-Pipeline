@@ -1,0 +1,29 @@
+name: Olist publisher checks
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "pandas==2.2.3" "pyarrow>=18,<26"
+      - run: python ci30/run.py --package
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: olist-publisher
+          path: build/olist-publisher.zip
+          retention-days: 1
+          if-no-files-found: error

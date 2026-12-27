@@ -1,0 +1,650 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "sourceQueryCulture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "MonthlySales",
+        "columns": [
+          {
+            "name": "sales_month",
+            "sourceColumn": "sales_month",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "orders",
+            "sourceColumn": "orders",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "items",
+            "sourceColumn": "items",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "merchandise_brl",
+            "sourceColumn": "merchandise_brl",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight_brl",
+            "sourceColumn": "freight_brl",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sales_growth_pct",
+            "sourceColumn": "sales_growth_pct",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cumulative_merchandise_brl",
+            "sourceColumn": "cumulative_merchandise_brl",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthStart",
+            "sourceColumn": "MonthStart",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Merchandise Sales",
+            "expression": "SUM(MonthlySales[merchandise_brl])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Total Orders",
+            "expression": "SUM(MonthlySales[orders])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Items",
+            "expression": "SUM(MonthlySales[items])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Freight",
+            "expression": "SUM(MonthlySales[freight_brl])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Sales per Order",
+            "expression": "DIVIDE([Merchandise Sales], [Total Orders])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Monthly Growth",
+            "expression": "IF(HASONEVALUE(MonthlySales[sales_month]), DIVIDE(SELECTEDVALUE(MonthlySales[sales_growth_pct]), 100))",
+            "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Cumulative Sales",
+            "expression": "MAX(MonthlySales[cumulative_merchandise_brl])",
+            "formatString": "\"R$\" #,##0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "MonthlySales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Raw = Csv.Document(File.Contents(\"C:\\AI-Powered-Data-Pipeline\\dashboard\\data\\monthly_sales.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"sales_month\", type text},{\"orders\",Int64.Type},{\"items\",Int64.Type},{\"merchandise_brl\",Currency.Type},{\"freight_brl\",Currency.Type},{\"sales_growth_pct\",type number},{\"cumulative_merchandise_brl\",Currency.Type}}, \"en-US\"),",
+                "    Dated = Table.AddColumn(Typed,\"MonthStart\",each Date.FromText(Text.Trim([sales_month]) & \"-01\",[Format=\"yyyy-MM-dd\",Culture=\"en-US\"]),type date),",
+                "    Checked = if Table.IsEmpty(Dated) or Table.RowCount(Table.Distinct(Dated,{\"MonthStart\"})) <> Table.RowCount(Dated) then error \"Expected one row per month\" else Dated",
+                "in",
+                "    Checked"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "ItemSales",
+        "columns": [
+          {
+            "name": "Month",
+            "sourceColumn": "Month",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "Category",
+            "sourceColumn": "Category",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "State",
+            "sourceColumn": "State",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Seller",
+            "sourceColumn": "Seller",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "seller_id",
+            "sourceColumn": "seller_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "order_id",
+            "sourceColumn": "order_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "order_item_id",
+            "sourceColumn": "order_item_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "product_id",
+            "sourceColumn": "product_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "price",
+            "sourceColumn": "price",
+            "dataType": "decimal",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "freight_value",
+            "sourceColumn": "freight_value",
+            "dataType": "decimal",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Item Sales",
+            "expression": "SUM(ItemSales[price])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Active Sellers",
+            "expression": "DISTINCTCOUNT(ItemSales[seller_id])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Products Sold",
+            "expression": "DISTINCTCOUNT(ItemSales[product_id])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Units Sold",
+            "expression": "COUNTROWS(ItemSales)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Freight",
+            "expression": "SUM(ItemSales[freight_value])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Freight / Sales",
+            "expression": "DIVIDE([Freight],[Item Sales])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Sales Share",
+            "expression": "DIVIDE([Item Sales],CALCULATE([Item Sales],ALLSELECTED(ItemSales[Category])))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Category Leaders",
+            "expression": "VAR Leaders = TOPN(10, ALLSELECTED(ItemSales[Category]), [Item Sales], DESC, ItemSales[Category], ASC)\nRETURN CALCULATE([Item Sales], KEEPFILTERS(Leaders))",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Seller Leaders",
+            "expression": "VAR Leaders = TOPN(10, ALLSELECTED(ItemSales[Seller]), [Item Sales], DESC, ItemSales[Seller], ASC)\nRETURN CALCULATE([Item Sales], KEEPFILTERS(Leaders))",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Orders Served",
+            "expression": "DISTINCTCOUNT(ItemSales[order_id])",
+            "formatString": "#,##0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "ItemSales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Folder.Contents(\"C:\\AI-Powered-Data-Pipeline\\data\\raw\\olist\"),",
+                "    ReadCsv = (content as binary) as table =>",
+                "        Table.PromoteHeaders(Csv.Document(content, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Items = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_order_items_dataset.csv\"]}[Content]),{\"order_id\",\"order_item_id\",\"product_id\",\"seller_id\",\"price\",\"freight_value\"}),",
+                "    Typed = Table.TransformColumnTypes(Items, {{\"price\", Currency.Type},{\"freight_value\", Currency.Type}}, \"en-US\"),",
+                "    Orders = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_orders_dataset.csv\"]}[Content]),{\"order_id\",\"order_purchase_timestamp\"}),",
+                "    Products = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_products_dataset.csv\"]}[Content]),{\"product_id\",\"product_category_name\"}),",
+                "    Lookup = Table.SelectColumns(ReadCsv(Source{[Name=\"product_category_name_translation.csv\"]}[Content]),{\"product_category_name\",\"product_category_name_english\"}),",
+                "    Sellers = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_sellers_dataset.csv\"]}[Content]),{\"seller_id\",\"seller_state\"}),",
+                "    Merge = (t as table, dim as table, k as text, col as text) as table =>",
+                "        Table.ExpandTableColumn(Table.NestedJoin(t,{k},dim,{k},\"Matched\",JoinKind.LeftOuter),\"Matched\",{col},{col}),",
+                "    Translated = Merge(Products,Lookup,\"product_category_name\",\"product_category_name_english\"),",
+                "    Categories = Table.AddColumn(Translated,\"Category\",each",
+                "        let en = [product_category_name_english], pt = [product_category_name],",
+                "            label = if en <> null and en <> \"\" then en else if pt <> null and pt <> \"\" then pt else \"Uncategorized\"",
+                "        in Text.Proper(Text.Combine(List.Select(Text.Split(label,\"_\"), each _ <> \"\"),\" \"),\"en-US\"),type text),",
+                "    WithProducts = Merge(Typed,Categories,\"product_id\",\"Category\"),",
+                "    WithSellers = Merge(WithProducts,Sellers,\"seller_id\",\"seller_state\"),",
+                "    WithDates = Merge(WithSellers,Orders,\"order_id\",\"order_purchase_timestamp\"),",
+                "    MonthColumn = Table.AddColumn(WithDates,\"Month\", each Date.FromText(Text.Start([order_purchase_timestamp],7) & \"-01\",[Format=\"yyyy-MM-dd\",Culture=\"en-US\"]),type date),",
+                "    States = Table.AddColumn(MonthColumn,\"State\",each if [seller_state] = null then \"Unknown\" else Text.Upper([seller_state]), type text),",
+                "    Labels = Table.AddColumn(States,\"Seller\",each [State] & \" / \" & Text.Start([seller_id],10), type text),",
+                "    Projected = Table.SelectColumns(Labels,{\"Month\",\"Category\",\"State\",\"Seller\",\"seller_id\",\"order_id\",\"order_item_id\",\"product_id\",\"price\",\"freight_value\"}),",
+                "    Clean = Table.Buffer(Table.ReplaceValue(Projected,null,\"Uncategorized\",Replacer.ReplaceValue,{\"Category\"})),",
+                "    N = Table.RowCount(Clean),",
+                "    Checked = if N=0 or N <> Table.RowCount(Typed) or N <> Table.RowCount(Table.Distinct(Clean,{\"order_id\",\"order_item_id\"})) then error \"Order item count or key check failed\"",
+                "        else if List.Count(List.Distinct(Clean[Seller])) <> List.Count(List.Distinct(Clean[seller_id])) then error \"Seller labels collide. Increase the prefix length.\"",
+                "        else if List.NonNullCount(Clean[Month]) <> N or List.NonNullCount(Clean[price]) <> N or List.NonNullCount(Clean[freight_value]) <> N then error \"Missing purchase month or item amounts\"",
+                "        else Clean",
+                "in",
+                "    Checked"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Deliveries",
+        "columns": [
+          {
+            "name": "Destination",
+            "sourceColumn": "Destination",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Purchase month",
+            "sourceColumn": "Purchase month",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "Period",
+            "sourceColumn": "Period",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "SignedDays",
+            "sourceColumn": "SignedDays",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Elapsed",
+            "sourceColumn": "Elapsed",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Outcome",
+            "sourceColumn": "Outcome",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "measures": [
+          {
+            "name": "All Orders",
+            "expression": "COUNTROWS(Deliveries)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Scored Orders",
+            "expression": "COALESCE(COUNT(Deliveries[SignedDays]),0)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Late Orders",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Deliveries), KEEPFILTERS(Deliveries[SignedDays] > 0)),0)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "On Time %",
+            "expression": "DIVIDE([Scored Orders]-[Late Orders],[Scored Orders])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Avg Days",
+            "expression": "AVERAGE(Deliveries[Elapsed])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Late %",
+            "expression": "DIVIDE([Late Orders],[Scored Orders])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Avg Delay",
+            "expression": "CALCULATE(AVERAGE(Deliveries[SignedDays]), KEEPFILTERS(Deliveries[SignedDays]>0))",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Unscored",
+            "expression": "[All Orders] - [Scored Orders]",
+            "formatString": "#,##0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Deliveries",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Folder.Contents(\"C:\\AI-Powered-Data-Pipeline\\data\\raw\\olist\"),",
+                "    ReadCsv = (content as binary) as table =>",
+                "        Table.PromoteHeaders(Csv.Document(content, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Orders = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_orders_dataset.csv\"]}[Content]),{\"order_id\",\"customer_id\",\"order_status\",\"order_purchase_timestamp\",\"order_estimated_delivery_date\",\"order_delivered_customer_date\"}),",
+                "    Customers = Table.SelectColumns(ReadCsv(Source{[Name=\"olist_customers_dataset.csv\"]}[Content]),{\"customer_id\",\"customer_state\"}),",
+                "    Joined = Table.NestedJoin(Orders,{\"customer_id\"},Customers,{\"customer_id\"},\"Customer\",JoinKind.LeftOuter),",
+                "    Expanded = Table.ExpandTableColumn(Joined,\"Customer\",{\"customer_state\"},{\"Destination\"}),",
+                "    Locations = Table.ReplaceValue(Expanded,null,\"Unknown\",Replacer.ReplaceValue,{\"Destination\"}),",
+                "    ToDate = (v as nullable text) as nullable date => if v=null or Text.Trim(v)=\"\" then null else Date.FromText(Text.Start(v,10),[Format=\"yyyy-MM-dd\",Culture=\"en-US\"]),",
+                "    Dates = Table.TransformColumns(Locations,{{\"order_purchase_timestamp\",ToDate,type date},{\"order_estimated_delivery_date\",ToDate,type date},{\"order_delivered_customer_date\",ToDate,type date}}),",
+                "    Calendar = Table.AddColumn(Dates,\"Purchase month\", each Date.StartOfMonth([order_purchase_timestamp]),type date),",
+                "    Labels = Table.AddColumn(Calendar,\"Period\", each Date.ToText([Purchase month],[Format=\"yyyy-MM\",Culture=\"en-US\"]),type text),",
+                "    Delay = Table.AddColumn(Labels,\"SignedDays\", each if [order_status]=\"delivered\" and [order_delivered_customer_date]<>null and [order_estimated_delivery_date]<>null then Duration.Days([order_delivered_customer_date]-[order_estimated_delivery_date]) else null,Int64.Type),",
+                "    Transit = Table.AddColumn(Delay,\"Elapsed\",each if [SignedDays]=null then null else Duration.Days([order_delivered_customer_date]-[order_purchase_timestamp]), Int64.Type),",
+                "    Groups = Table.AddColumn(Transit,\"Outcome\",each if [SignedDays]=null then \"Unscored\" else if [SignedDays]<=0 then \"On time\" else if [SignedDays]<=3 then \"1-3 days late\" else if [SignedDays]<=7 then \"4-7 days late\" else \"8+ days late\",type text),",
+                "    Selected = Table.Buffer(Table.SelectColumns(Groups,{\"order_id\",\"Destination\",\"Purchase month\",\"Period\",\"SignedDays\",\"Elapsed\",\"Outcome\"})),",
+                "    N = Table.RowCount(Selected),",
+                "    Checked = if N=0 or N<>Table.RowCount(Orders) or List.NonNullCount(Selected[Purchase month])<>N or List.NonNullCount(Selected[order_id])<>N or Table.RowCount(Table.Distinct(Selected,{\"order_id\"}))<>N then error \"Expected one row per order with a purchase month\" else Selected",
+                "in",
+                "    Checked"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Evaluation",
+        "columns": [
+          {
+            "name": "Section",
+            "sourceColumn": "Section",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Label",
+            "sourceColumn": "Label",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Metric",
+            "sourceColumn": "Metric",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Roc",
+            "sourceColumn": "Roc",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prec",
+            "sourceColumn": "Prec",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Sens",
+            "sourceColumn": "Sens",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Correct",
+            "sourceColumn": "Correct",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Baseline",
+            "sourceColumn": "Baseline",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cases",
+            "sourceColumn": "Cases",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Hits",
+            "sourceColumn": "Hits",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Misses",
+            "sourceColumn": "Misses",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FalseAlerts",
+            "sourceColumn": "FalseAlerts",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Negatives",
+            "sourceColumn": "Negatives",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Flags",
+            "sourceColumn": "Flags",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cutoff",
+            "sourceColumn": "Cutoff",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RunKey",
+            "sourceColumn": "RunKey",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Test Orders",
+            "expression": "CALCULATE(MAX(Evaluation[Cases]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Late Recall",
+            "expression": "CALCULATE(MAX(Evaluation[Sens]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Test PR AUC",
+            "expression": "CALCULATE(MAX(Evaluation[Metric]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Missed Late",
+            "expression": "CALCULATE(MAX(Evaluation[Misses]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Flagged Orders",
+            "expression": "CALCULATE(MAX(Evaluation[Flags]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Accuracy",
+            "expression": "CALCULATE(MAX(Evaluation[Correct]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "All On Time",
+            "expression": "CALCULATE(MAX(Evaluation[Baseline]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "TP",
+            "expression": "CALCULATE(MAX(Evaluation[Hits]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "FP",
+            "expression": "CALCULATE(MAX(Evaluation[FalseAlerts]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "FN",
+            "expression": "CALCULATE(MAX(Evaluation[Misses]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "TN",
+            "expression": "CALCULATE(MAX(Evaluation[Negatives]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Threshold",
+            "expression": "CALCULATE(MAX(Evaluation[Cutoff]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Test ROC",
+            "expression": "CALCULATE(MAX(Evaluation[Roc]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "PR AUC",
+            "expression": "CALCULATE(MAX(Evaluation[Metric]), Evaluation[Section]=\"Validation\")",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "ROC AUC",
+            "expression": "CALCULATE(MAX(Evaluation[Roc]), Evaluation[Section]=\"Validation\")",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Precision",
+            "expression": "CALCULATE(MAX(Evaluation[Prec]), Evaluation[Section]=\"Validation\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Recall",
+            "expression": "CALCULATE(MAX(Evaluation[Sens]), Evaluation[Section]=\"Validation\")",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Review Flags",
+            "expression": "CALCULATE(MAX(Evaluation[Flags]), Evaluation[Section]=\"Anomaly\")",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Selected Model",
+            "expression": "CALCULATE(SELECTEDVALUE(Evaluation[Label]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")"
+          },
+          {
+            "name": "Model Run",
+            "expression": "CALCULATE(SELECTEDVALUE(Evaluation[RunKey]), REMOVEFILTERS(Evaluation), Evaluation[Section]=\"Test\")"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Evaluation",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Folder.Files(\"C:\\AI-Powered-Data-Pipeline\\data\"),",
+                "    Reports = Table.SelectRows(Source,each ([Name]=\"model_report.json\" and Text.Contains([Folder Path],\"\\machine_learning\\model_runs\\\")) or (Text.StartsWith([Name],\"verified_\") and Text.EndsWith([Name],\".json\") and Text.EndsWith([Folder Path],\"\\orchestration\\\"))),",
+                "    Verified = Table.SelectRows(Reports, each Text.StartsWith([Name],\"verified_\")),",
+                "    Models = Table.SelectRows(Reports, each [Name]=\"model_report.json\"),",
+                "    Keys = Table.AddColumn(Verified,\"Info\",each Json.Document([Content])),",
+                "    Runs = Table.Sort(Table.ExpandRecordColumn(Table.SelectColumns(Keys,{\"Info\"}),\"Info\",{\"features\",\"delivery_model\",\"flagged_orders\",\"anomaly_model\",\"test_recall\"}),{{\"features\",Order.Descending}}),",
+                "    Current = if Table.IsEmpty(Runs) then error \"No verified Exercise 27 runs in data/orchestration\" else Runs{0},",
+                "    Id = Current[delivery_model],",
+                "    Selected = Table.SelectRows(Models,each Text.EndsWith([Folder Path],\"\\model_runs\\\" & Id & \"\\\")),",
+                "    Report = if Table.RowCount(Selected) <> 1 then error \"Missing or duplicate delivery report for newest verified run\" else Json.Document(Selected{0}[Content]),",
+                "    Test = Report[final_test_metrics],",
+                "    Checked = if Report[validation_status]<>\"PASSED\" or Report[feature_run_id]<>Current[features] or Report[model_run_id]<>Id or Test[recall]<>Current[test_recall] or Test[total_predictions]<>Test[true_positive]+Test[false_positive]+Test[false_negative]+Test[true_negative] then error \"Check delivery model lineage and confusion counts\" else Report,",
+                "    Summary = [Section=\"Test\", Label=Checked[selected_model], Metric=Test[pr_auc], Roc=Test[roc_auc], Prec=Test[precision], Sens=Test[recall], Correct=Test[accuracy], Baseline=Test[always_on_time_accuracy], Cases=Test[total_predictions], Hits=Test[true_positive], Misses=Test[false_negative], FalseAlerts=Test[false_positive], Negatives=Test[true_negative], Flags=Current[flagged_orders], Cutoff=Checked[prediction_threshold], RunKey=Id],",
+                "    Candidates = List.Transform(Record.FieldNames(Checked[candidate_models]), (n)=> let v=Record.Field(Checked[candidate_models],n) in [Section=\"Validation\", Label=n, Metric=v[pr_auc], Roc=v[roc_auc], Prec=v[precision], Sens=v[recall]]),",
+                "    History = List.Transform(Table.ToRecords(Runs),(v)=>[Section=\"Anomaly\", Label=v[anomaly_model], Flags=v[flagged_orders], RunKey=v[delivery_model]]),",
+                "    Rows = Table.FromRecords(List.Combine({{Summary},Candidates,History}),Record.FieldNames(Summary),MissingField.UseNull)",
+                "in",
+                "    Rows"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"MonthlySales\", \"ItemSales\", \"Deliveries\", \"Evaluation\"]"
+      }
+    ]
+  }
+}
