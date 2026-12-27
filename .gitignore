@@ -1,0 +1,80 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# Environment variables and credentials
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.pfx
+.aws/
+credentials.json
+secrets.json
+
+# Python virtual environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Raw and processed datasets
+data/
+*.csv
+*.parquet
+*.xlsx
+*.avro
+*.orc
+
+# Machine learning artifacts
+*.pkl
+*.joblib
+*.onnx
+*.npy
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/standalone_admin_password.txt
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+
+# Logs
+logs/
+*.log
+backtest_error.txt
+
+# Build artifacts
+build/
+dist/
+*.zip
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+
+# Power BI local files
+*.pbix
+*.pbit
+.pbi/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
