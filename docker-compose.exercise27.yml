@@ -1,0 +1,23 @@
+name: olist27
+services:
+  worker:
+    image: olist-spark:3.5.5
+    pull_policy: never
+    working_dir: /app
+    init: true
+    restart: unless-stopped
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYTHONPATH: /app/spark_processing
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ./exercise27:/app/exercise27:ro
+      - ./spark_processing:/app/spark_processing:ro
+      - ./data_quality:/app/data_quality:ro
+      - ./machine_learning:/app/machine_learning:ro
+      - ./streaming:/app/streaming:ro
+      - ./data:/app/data
+      - ./data/raw:/app/data/raw:ro
+    command: ["python", "-u", "exercise27/worker.py"]

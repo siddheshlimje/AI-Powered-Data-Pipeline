@@ -1,0 +1,21 @@
+services:
+  spark:
+    image: olist-spark:3.5.5
+
+    working_dir: /app
+
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /app/spark_processing
+
+    volumes:
+      - ./spark_processing:/app/spark_processing:ro
+      - ./data_quality:/app/data_quality:ro
+      - ./machine_learning:/app/machine_learning:ro
+      - ./data:/app/data
+
+    command:
+      - python
+      - spark_processing/spark_parquet_test.py

@@ -1,0 +1,88 @@
+services:
+
+  airflow-db:
+
+    image: postgres:16
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: airflow
+
+    volumes:
+      - airflow_metadata:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  airflow:
+
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+
+    container_name: olist_airflow
+
+    restart: unless-stopped
+
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+      postgres:
+        condition: service_healthy
+
+    environment:
+
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW_DATABASE_URL}
+
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+
+      AIRFLOW__CORE__PARALLELISM: "4"
+
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+
+      POSTGRES_HOST: postgres
+
+      POSTGRES_PORT: "5432"
+
+      POSTGRES_USER: ${POSTGRES_USER}
+
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      POSTGRES_DB: ${POSTGRES_DB}
+
+      PYTHONUNBUFFERED: "1"
+
+    volumes:
+
+      - ./airflow/dags:/opt/airflow/dags
+
+      - ./airflow/logs:/opt/airflow/logs
+
+      - ./airflow/plugins:/opt/airflow/plugins
+
+      - ./:/opt/project
+
+    ports:
+
+      - "127.0.0.1:8080:8080"
+
+    command: standalone
+
+
+volumes:
+
+  airflow_metadata:

@@ -1,0 +1,28 @@
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV SPARK_LOCAL_IP=127.0.0.1
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    openjdk-17-jre-headless \
+    procps \
+    bash \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    setuptools==75.8.0 \
+    numpy==1.26.4 \
+    pyspark==3.5.5 \
+    pandas==2.2.3 \
+    pyarrow==18.1.0 \
+    scikit-learn==1.8.0
+
+RUN python -c "from pyspark.ml.classification import LogisticRegression, RandomForestClassifier, GBTClassifier; print('MLlib installation verified')"
+
+RUN python -c "import sklearn; print('Scikit-learn version:', sklearn.__version__)"
+
+WORKDIR /app
+
+CMD ["python", "spark_processing/spark_parquet_test.py"]
